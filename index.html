@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>🎟️ Rifa Solidaria – Manada Cuki (varios premios)</title>
+
+  <!-- CSS externo (ajusta la ruta si tu archivo está en otra carpeta) -->
+  <link rel="stylesheet" href="./palette-indigo.css?v=v16">
+
+  <style>
+    :root{
+      --bg1:#EEF2FF;  /* periwinkle suave */
+      --bg2:#F3E8FF;  /* lila brumoso */
+      --card:#F6F4FF; /* lavanda pálido (NO blanco puro) */
+      --border:#DCD7F5;
+
+      --text:#131528;   /* azul noche */
+      --muted:#494E7E;  /* secundario frío */
+
+      --accent:#4C1D95;   /* púrpura profundo (selección/etiqueta) */
+      --accent2:#6D28D9;  /* hover/borde activo */
+
+      --chip:#E6E9FF;  /* chip “seleccionado” */
+      --sold:#ECEAF6;  /* reservado/pago */
+      --sel:#E6E9FF;   /* fondo leyenda seleccionado */
+      --dark:#4C1D95;  /* igual que accent para coherencia */
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2)); /* ← ya NO blanco */
+      color:var(--text);
+    }
+
+    .wrap{max-width:1100px;margin:28px auto;padding:16px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 10px 30px rgba(76,29,149,.10);
+    }
+
+    .hero{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    h1{margin:0 0 6px;font-size:clamp(1.6rem,3.2vw,2.2rem)}
+    .sub{color:var(--muted);font-weight:600}
+
+    .pills span{
+      display:inline-block;border:1px solid var(--border);color:var(--muted);
+      background:#EFF1FF;border-radius:999px;padding:6px 12px;margin-right:8px;font-weight:800
+    }
+
+    .status{font-size:.9rem;color:var(--muted)}
+
+    .label{display:inline-block;padding:8px 12px;border-radius:10px;font-weight:800}
+    .label.dark{background:var(--dark);color:#fff}
+
+    /* ===== Números ===== */
+    .grid{ display:grid;grid-template-columns:repeat(10,1fr);gap:12px;margin-top:10px }
+    .num{
+      background:#F2F3FF; /* NO blanco puro */
+      border:1px solid var(--border); /* ← corregido: sin espacio */
+      border-radius:12px;
+      padding:12px 6px;
+      text-align:center;
+      font-weight:800;
+      cursor:pointer; user-select:none;
+      box-shadow:0 2px 0 rgba(0,0,0,.04);
+      transition:.12s ease;
+      font-size:clamp(14px,3.7vw,18px);line-height:1;letter-spacing:.5px
+    }
+    .num:hover{transform:translateY(-1px);border-color:var(--accent2)}
+    .num.sel{
+      background:var(--dark);
+      color:#fff;
+      border-color:var(--dark);
+      box-shadow:0 0 0 2px rgba(109,40,217,.18) inset;
+    }
+    .num:active{transform:scale(.98)}
+    .num:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+    .num.sold{background:var(--sold);color:#6b6a7a;text-decoration:line-through;cursor:not-allowed}
+
+    .legend{display:flex;gap:12px;align-items:center;color:var(--muted);flex-wrap:wrap;margin-top:8px}
+    .chip{width:14px;height:14px;border-radius:4px;display:inline-block;background:#fff;border:1px solid var(--border)}
+    .chip.sel{background:var(--sel);border-color:var(--accent)}
+    .chip.sold{background:var(--sold)}
+    .sum{margin-top:8px;font-weight:800;color:#1f2140}
+
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .btn{
+      all:unset;cursor:pointer;padding:10px 14px;border-radius:10px;font-weight:800;
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,#EEF1FF,#E9EDFF);
+      color:#1D234A;box-shadow:0 1px 0 rgba(0,0,0,.04);text-align:center
+    }
+    .btn.secondary{background:#F2F3FF}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+
+    /* Botón principal igual al color de selección */
+    #confirm.btn{ background:var(--dark); color:#fff; border-color:var(--dark); }
+    #confirm.btn:hover:not(:disabled){ filter:brightness(.95); transform:translateY(-1px); }
+    #confirm.btn:disabled{
+      background:#E8E4FB; color:#6a62a8; border-color:#E8E4FB; opacity:.9;
+    }
+
+    .paygrid{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0 0}
+    .paygrid b{display:block;color:var(--text)}
+    .qr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    .qr img{width:120px;height:120px;border-radius:12px;border:1px solid var(--border);background:#fff}
+
+    @media (max-width:900px){ .grid{grid-template-columns:repeat(8,1fr)} }
+    @media (max-width:640px){ .grid{grid-template-columns:repeat(6,1fr)} .num{padding:12px 4px} }
+    @media (max-width:420px){ .grid{grid-template-columns:repeat(5,1fr)} .num{padding:12px 2px;font-size:clamp(13px,4vw,17px)} }
+
+    .num,.btn{ touch-action: manipulation; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Encabezado ===== -->
+  <div class="card hero">
+    <div>
+      <h1>🎟️ Rifa Solidaria – Manada Cuki (Varios Premios)</h1>
+      <div class="sub">Elegí hasta 4 números y escribime por WhatsApp 💬</div>
+      <div class="pills" style="margin-top:6px">
+        <span>$10.000 c/u</span><span>2 × $18.000</span><span>3 × $26.000</span>
+      </div>
+      <div id="st" class="status">Estado: conectando…</div>
+    </div>
+  </div>
+
+  <!-- ===== Premios ===== -->
+  <div class="card" style="margin-top:12px;">
+    <h3>🏆 Premios</h3>
+    <ul class="prizes">
+      <li>
+        <b>1.º Premio:</b>
+        2 entradas para el show de
+        <a href="https://www.instagram.com/mariabecerra/" target="_blank" rel="noopener">@mariabecerra</a>
+        – sector <b>campo delantero</b>. Incluye <i>acceso temprano</i>, <i>kit de merch</i> y
+        <i>credencial conmemorativa</i>. <b>Fecha: 12/12/25</b>.
+      </li>
+      <li><b>2.º Premio:</b> Perfumes (combo) — Latafa Yara Candy · Latafa Asad · Calvin Klein Be.</li>
+      <li><b>3.º Premio:</b> Make up / Skin care (Kit A)<br>
+          Nivea toallita desmaquillante, Meraki hisopos, Conni pad limpieza, ACF Protector camuflaje,
+          Serum humectante Vol 1° ACF, Máscara Maybelline Falsies Lash, Corrector Maybelline Eraser,
+          Dúo sombras Extrime, Carmex, Gel de cejas Extrime, Delineador de labios, Labial MAC,
+          Paleta rostro Avon, Esponja Get the look.
+      </li>
+      <li><b>4.º Premio:</b> Make up / Skin care (Kit B)<br>
+          Bálsamo desmaquillante TDM, ACF barra protectora, Clinique gel limpieza, Pad Coony, Hisopos Meraki,
+          Carmex, Gel de ceja L’Oréal, Máscara Maybelline, Corrector Maybelline, Sombra en barra Extrime,
+          Delineador de labios Extrime, Iluminador Avon, Gloss Extrime, Esponja Coony.
+      </li>
+      <li><b>5.º Premio:</b> Hair & Body / Accesorios (Kit C)<br>
+          Pad Coony, Hisopos Meraki, Espátula Coony mascarilla, Máscara Maybelline, Sombra en barra,
+          Gel delineador, Labial TDM, Máscara de labios TDM, Protector térmico Primark,
+          Sellador Pantene, Dove Serum.
+      </li>
+      <li><b>6.º Premio:</b> Combo Victoria’s Secret <span style="opacity:.85">— Body Splash y Crema</span></li>
+    </ul>
+    <div class="note">*Modalidad y medios de pago seguimos abajo.</div>
+  </div>
+
+  <!-- ===== Selección ===== -->
+  <div class="card" style="margin-top:12px;">
+    <div class="label dark">Selección de números</div>
+
+    <div class="legend" style="margin-top:10px">
+      <span class="chip"></span> Disponible
+      <span class="chip sel"></span> Seleccionado
+      <span class="chip sold"></span> Reservado/PAGO
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="summary" class="sum">Seleccionados: —</div>
+
+    <div class="actions">
+      <button id="confirm" class="btn" disabled>Confirmar por WhatsApp</button>
+      <button id="clear" class="btn secondary">Limpiar selección de números</button>
+    </div>
+  </div>
+
+  <!-- ===== Bases (resumen) ===== -->
+  <div class="card" style="margin-top:12px;">
+    <h3>📝 Bases & Condiciones </h3>
+    <ul class="prizes">
+      <li><b>Cantidad:</b> del <b>001</b> al <b>500</b>. Máximo <b>4</b> números por persona.</li>
+      <li><b>Cómo participar:</b> elegís número(s) disponible(s) en la web y escribís por WhatsApp para confirmar.
+      El/los número(s) quedan en estado “Reservado” hasta acreditar el pago.</li>
+  <li><b>Sorteo:</b> Por persona solo máximo 4 números</li>
+    <li><b>Reservas:</b> la reserva automática dura <b>15 minutos</b>. Vencido ese plazo sin PAGO, los números vuelven a estar disponibles.</li>
+    <li><b>Sorteo público:</b> (punto a solucionar)</li>
+      <ol>
+    <li><b>Premios:</b> No son canjeables por dinero. Si algún premio estuviera discontinuado/agotado, podrá reemplazarse por otro de <b>igual o mayor valor</b>.</li>
+    <li><b>Publicación y entrega:</b> se publican ganadores/as en Instagram y WhatsApp dentro de las <b>24 h</b>. Para validar, se solicita comprobante de pago y datos del/los número(s).
+      <b>Entrega:</b> en mano en <i>Palmas del Pilar, Tortugas Open Mall, El Solar Shopping</i> o envío a cargo del/la ganador/a (a coordinar).
+    </li>
+    <li><b>Plazo para reclamar:</b> <b>7 días corridos</b> desde la publicación. Pasado ese plazo, el premio se considera <b>desierto</b>.</li>
+    <li><b>Devoluciones:</b> no aplican una vez acreditado el pago.</li>
+    <li><b>Transparencia:</b> se conservarán capturas del extracto de ? y del procedimiento de asignación. La participación implica la <b>aceptación total</b> de estas bases.</li>
+    </ul>
+  </div>
+
+  <!-- ===== Contacto & Pago ===== -->
+  <div class="card" style="margin-top:12px;">
+    <h3>📲 Contacto & Medios de pago</h3>
+
+    <div class="paygrid">
+      <div><b>Medio de pago único</b> Transferencia</div>
+      <div><b>Cuenta</b> de Mercado Pago</div>
+      <div><b>Titular</b> Francesca Lisanti</div>
+      <div><b>CUIT/CUIL</b> 27-40388809-0</div>
+      <div><b>CVU</b> 0000003100061623575458</div>
+      <div><b>Alias</b> cukirescatados</div>
+    </div>
+
+    <div style="margin-top:8px"><b>Instagram</b>:
+      <a href="https://instagram.com/mariangelaramirezz" target="_blank" rel="noopener">@mariangelaramirezz</a>
+    </div>
+
+    <div class="qr">
+      <!-- QR con mensaje automático -->
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https%3A%2F%2Fwa.me%2F5491172361533%3Ftext%3DHola%2520%21%2520Quiero%2520participar%2520de%2520la%2520Rifa%2520Manada%2520Cuki.%2520%F0%9F%90%B6"
+        alt="QR WhatsApp">
+      <a class="btn" href="https://wa.me/5491172361533?text=Hola%20!%20Quiero%20participar%20de%20la%20Rifa%20Manada%20Cuki.%20🐶"
+         target="_blank" rel="noopener">Abrir WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="footer-spacer"></div>
+  <div class="legal">
+    Aviso legal: esta promoción no está patrocinada, avalada ni administrada por Meta, Instagram o WhatsApp,
+    ni asociada a ellos. La participación implica la aceptación total de estas bases.
+  </div>
+</div>
+
+<script>
+/* ========= CONFIG ========= */
+const API_BASE   = "https://script.google.com/macros/s/AKfycbzovYKCa6Xc2OdEjGxAgmskybWSaCDdAgBfksRYlIMI1fdftp6oV4jRdx0ECMzyAfaT/exec";
+const WHATS      = "5491172361533";
+const MAX_SELECT = 4;
+const PRICES     = {1:10000, 2:18000, 3:26000};
+const CVU        = "0000003100061623575458";
+const ALIAS      = "cukirescatados";
+const MAX_N      = 500;
+
+/* ========= Cache-buster v3 ========= */
+(function () {
+  const v = 'v16';
+  if (!location.search.includes('v=')) {
+    const u = new URL(location.href);
+    u.searchParams.set('v', v);
+    location.replace(u);
+  }
+})();
+
+/* ========= DOM ========= */
+const grid       = document.getElementById('grid');
+const summary    = document.getElementById('summary');
+const btnConfirm = document.getElementById('confirm');
+const btnClear   = document.getElementById('clear');
+const st         = document.getElementById('st');
+
+let selected = new Set();
+let taken    = new Set();
+const inflight = new Set();
+
+const clientId = (() => {
+  const k = 'raffleClientId';
+  let v = localStorage.getItem(k);
+  if(!v){ v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random()); localStorage.setItem(k,v); }
+  return v;
+})();
+
+const fmt   = n => n.toString().padStart(3,'0');
+const pesos = n => n.toLocaleString('es-AR');
+
+function bestPrice(k){
+  const tiers = Object.keys(PRICES).map(Number).sort((a,b)=>a-b);
+  const dp = Array(k+1).fill(Infinity); dp[0]=0;
+  for(let i=1;i<=k;i++){ for(const t of tiers){ if(t<=i) dp[i]=Math.min(dp[i],dp[i-t]+PRICES[t]); } }
+  return dp[k] || 0;
+}
+
+/* ===== Render inicial rápido ===== */
+function renderGridBase(){
+  const frag = document.createDocumentFragment();
+  for(let i=1;i<=MAX_N;i++){
+    const d = document.createElement('div');
+    d.className = 'num';
+    d.textContent = fmt(i);
+    d.addEventListener('click', () => handleToggle(i, d));
+    frag.appendChild(d);
+  }
+  grid.innerHTML = '';
+  grid.appendChild(frag);
+}
+
+function applyTaken(){
+  for(let i=1;i<=MAX_N;i++){
+    const el = grid.children[i-1];
+    if(!el) continue;
+    if(taken.has(i)){
+      el.classList.add('sold');
+      el.replaceWith(el.cloneNode(true)); // quita listeners si está vendido
+    }else{
+      el.classList.remove('sold');
+    }
+  }
+}
+
+function repaintSelections(){
+  document.querySelectorAll('.num.sel').forEach(el=>el.classList.remove('sel'));
+  for(const n of selected){
+    const el = grid.children[n-1];
+    if(el && !el.classList.contains('sold')) el.classList.add('sel');
+  }
+}
+
+function updateSummary(){
+  const arr = [...selected].sort((a,b)=>a-b).map(fmt);
+  const k = arr.length, total = k ? bestPrice(k) : 0;
+  summary.textContent = k
+    ? `Seleccionados: ${arr.join(', ')} • Total a pagar: $${pesos(total)}`
+    : 'Seleccionados: —';
+  btnConfirm.disabled = (k===0);
+}
+
+/* ===== API ===== */
+async function apiGet(params){
+  const q = new URLSearchParams(params).toString();
+  const url = API_BASE + (API_BASE.includes('?') ? '&' : '?') + q;
+  const r = await fetch(url, {cache:'no-store'});
+  if(!r.ok) throw new Error('GET '+r.status);
+  return r.json();
+}
+async function apiPost(params){
+  const r = await fetch(API_BASE, {
+    method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams(params)
+  });
+  if(!r.ok) throw new Error('POST '+r.status);
+  return r.json();
+}
+
+/* ===== Interacción ===== */
+function handleToggle(n, el){
+  if (inflight.has(n) || el.classList.contains('sold')) return;
+
+  if (selected.has(n)){
+    selected.delete(n);
+    el.classList.remove('sel');
+    updateSummary();
+    inflight.add(n);
+    apiPost({action:'release', clientId, ns:String(n)}).finally(()=>inflight.delete(n));
+    return;
+  }
+
+  if (selected.size >= MAX_SELECT){
+    pulse(summary);
+    return;
+  }
+
+  selected.add(n);
+  el.classList.add('sel');
+  updateSummary();
+
+  inflight.add(n);
+  apiPost({action:'hold', clientId, ns:String(n)})
+    .then(res=>{
+      if (!(res.ok && res.ok.includes(n))){
+        selected.delete(n);
+        el.classList.remove('sel');
+        taken.add(n);
+        el.classList.add('sold');
+        updateSummary();
+        st.textContent = "Ese número se reservó recién. Elegí otro.";
+      }
+    })
+    .catch(()=>{/* si falla red, el hold expira por TTL */})
+    .finally(()=>inflight.delete(n));
+}
+
+function pulse(el){
+  el.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:300});
+}
+
+function waLink(){
+  const arr = [...selected].sort((a,b)=>a-b).map(fmt);
+  const total = bestPrice(arr.length);
+  const msg = `Hola! Quiero confirmar la Rifa Manada Cuki con estos números: ${arr.join(', ')}. Total: $${pesos(total)}. CVU ${CVU} / Alias ${ALIAS}.`;
+  return "https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+}
+
+btnConfirm.addEventListener('click', async ()=>{
+  if(selected.size===0) return;
+  const ns   = [...selected].join(',');
+  const link = waLink();
+
+  btnConfirm.disabled = true;
+  st.textContent = 'Confirmando…';
+
+  const fallback = setTimeout(()=>{ window.location.href = link; }, 1200);
+  try{
+    const res = await apiPost({action:'finalize', clientId, ns});
+    clearTimeout(fallback);
+
+    if(res.lost && res.lost.length){
+      for(const n of res.lost){ taken.add(Number(n)); selected.delete(Number(n)); }
+      applyTaken(); repaintSelections(); updateSummary();
+      st.textContent = 'Algunos números se agotaron. Elegí otros.';
+      btnConfirm.disabled = false;
+      return;
+    }
+    window.location.href = link;
+  }catch(e){
+    window.location.href = link;
+  }
+});
+
+btnClear.addEventListener('click', async ()=>{
+  const ns = [...selected].join(',');
+  selected.clear(); repaintSelections(); updateSummary();
+  if(ns){ try{ await apiPost({action:'release', clientId, ns}); }catch(_){ } }
+});
+
+/* ===== Estado ===== */
+async function refreshState(){
+  try{
+    const res = await apiGet({action:'state'});
+    taken = new Set([...(res.sold||[]), ...(res.reserved||[])]);
+    applyTaken(); repaintSelections(); updateSummary();
+    st.textContent = 'Estado: conectado ✓';
+  }catch(e){
+    st.textContent = 'Estado: sin conexión';
+  }
+}
+
+/* ===== Init ===== */
+renderGridBase();
+refreshState();
+setInterval(refreshState, 15000);
+</script>
+</body>
+</html>
